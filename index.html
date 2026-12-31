@@ -48,7 +48,7 @@ label input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .bar i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
 form{display:flex;gap:8px;margin-top:12px}
 form[hidden]{display:none}
-input[type=text]{flex:1;font:inherit;font-size:17px;font-weight:600;min-height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-transform:uppercase;letter-spacing:2px}
+input[type=text]{flex:1;font:inherit;font-size:17px;font-weight:600;min-height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-transform:uppercase;letter-spacing:1px}
 input[type=text]::placeholder{letter-spacing:0;font-weight:400;text-transform:none;color:var(--mute)}
 .btn{font:inherit;font-weight:600;font-size:15px;min-height:50px;padding:0 20px;border-radius:14px;border:0;background:var(--pri);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;position:relative}
 .btn.ghost{background:var(--soft);color:var(--ink)}
@@ -129,7 +129,21 @@ header{padding-top:env(safe-area-inset-top)}
 .tag .row{font-size:13px;color:#333;line-height:1.3}.tag .row b{font-weight:600;color:var(--mute)}
 .tag .more{font-size:13px;font-weight:600;color:var(--pri);display:flex;align-items:center;gap:2px}.tag .more svg{width:16px;height:16px}
 @keyframes pop{from{opacity:0;scale:.92}}
-.lens.found .frame,.lens.found .hint{display:none}
+.lens.found .frame,.lens.found .hint,.lens.nocam .frame,.lens.nocam .hint{display:none}
+.cam{position:absolute;inset:80px 20px 130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff;font-size:15px}
+.cam[hidden],.lens.photo .cam{display:none}
+.cam b{font-size:18px}.cam p{margin:0;max-width:340px;color:#d5d9e0}.cam .btn{margin-top:8px}
+.torch{position:absolute;right:24px;bottom:122px;z-index:2}.torch[hidden],.lens.photo .torch{display:none}
+.torch[aria-pressed=true]{background:#fff;color:#111}
+dialog{border:0;border-radius:20px;padding:22px;width:min(340px,calc(100% - 40px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h3{margin:0 0 6px;font-size:18px}dialog p{margin:0 0 18px;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+dialog .btn{flex:1}.btn.danger{background:var(--bad)}
+input[type=search]{width:100%;font:inherit;min-height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:14px;appearance:none}
+input[type=search][hidden],.head[hidden]{display:none}
+.head h3{font-size:16px;margin:0;overflow-wrap:anywhere;align-self:center}
+.more-note{text-align:center;color:var(--mute);font-size:13px;margin:12px 0 0}
+.found-list h3{margin:0 0 12px;font-size:17px;text-align:center;overflow-wrap:anywhere}.found-list .btn{margin-top:14px}
 .lens .x{position:absolute;top:12px;right:12px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:22px;line-height:44px;cursor:pointer;display:none}
 .lens.photo .x{display:block}
 .lens form{position:absolute;top:12px;left:12px;right:12px;margin:0;z-index:2}
@@ -154,9 +168,13 @@ header{padding-top:env(safe-area-inset-top)}
       <div class="frame"></div>
       <button class="x" id="closeImg" type="button" aria-label="Torna alla fotocamera">✕</button>
       <form id="manual" hidden>
-        <input id="plateIn" type="text" maxlength="12" placeholder="Scrivi la targa" autocomplete="off" aria-label="Targa">
+        <input id="plateIn" type="text" maxlength="40" placeholder="Targa, anche parziale, o nome" autocomplete="off" aria-label="Targa, parte di targa o nome">
         <button class="btn" type="submit">Cerca</button>
       </form>
+      <div class="cam" id="cam" role="alert" hidden><b></b><p></p><button class="btn" id="camRetry" type="button">Riprova</button></div>
+      <button class="round torch" id="torch" type="button" aria-label="Torcia" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+      </button>
 
       <div class="controls">
         <label class="round" for="pick" aria-label="Scegli una foto">
@@ -164,7 +182,7 @@ header{padding-top:env(safe-area-inset-top)}
           <input id="pick" type="file" accept="image/*">
         </label>
         <label class="shutter" for="shot" aria-label="Scatta foto"><span></span><input id="shot" type="file" accept="image/*" capture="environment"></label>
-        <button class="round" id="kbd" type="button" aria-label="Scrivi la targa">
+        <button class="round" id="kbd" type="button" aria-label="Cerca targa o nome">
           <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
         </button>
       </div>
@@ -180,6 +198,10 @@ header{padding-top:env(safe-area-inset-top)}
       <input id="arcIn" type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.pdf,.docx,.json">
     </label>
     <p class="toast" id="arcMsg" role="status"></p>
+    <input id="arcQ" type="search" placeholder="Cerca targa, nome o altro" autocomplete="off" aria-label="Cerca negli archivi" hidden>
+    <div class="head" id="arcHead" hidden><h3></h3><button class="textbtn" id="arcBack" type="button">Tutti gli archivi</button></div>
+    <ul class="list" id="arcRes" hidden></ul>
+    <p class="more-note" id="arcMore" hidden></p>
     <ul class="list" id="arcs"></ul>
     <p class="empty" id="arcEmpty">Excel, CSV, TXT, PDF, Word, ODS o JSON</p>
   </section>
@@ -190,6 +212,7 @@ header{padding-top:env(safe-area-inset-top)}
     <p class="empty" id="histEmpty">Nessuna scansione</p>
   </section>
 </main>
+<dialog id="ask" aria-labelledby="askT"><h3 id="askT"></h3><p></p><form method="dialog"><button class="btn ghost" value="no" autofocus>Annulla</button><button class="btn danger" value="yes"></button></form></dialog>
 <nav aria-label="Sezioni"><div>
   <a href="#scansiona" data-v="scan"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>Scansiona</a>
   <a href="#archivi" data-v="archivi"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Archivi</a>
@@ -261,12 +284,13 @@ function when(t) {
   if (m < 1) return 'adesso'; if (m < 60) return `${m} min fa`; if (m < 1440) return `${Math.round(m / 60)} h fa`;
   return fmt(t);
 }
+// data-look: apre una targa senza registrarla come nuova scansione (la data nello storico non cambia).
+const rowHtml = (plate, title, small) => `<li><button class="open" data-look data-p="${esc(plate)}">${plateHtml(plate, true)}<span class="m"><b>${esc(title)}</b><small>${esc(small)}</small></span>${IC.chev}</button></li>`;
 function renderHist() {
   document.getElementById('hist').innerHTML = hist.map(h => {
     const mine = findMine(h.plate);
     const pick = mine.length ? ownerField(mine[0].f) : null;
-    const title = pick ? pick[1] : mine.length ? 'Nei tuoi archivi' : 'Non in archivio';
-    return `<li><button class="open" data-p="${esc(h.plate)}">${plateHtml(h.plate, true)}<span class="m"><b>${esc(title)}</b><small>${esc(when(h.t))}</small></span>${IC.chev}</button></li>`;
+    return rowHtml(h.plate, pick ? pick[1] : mine.length ? 'Nei tuoi archivi' : 'Non in archivio', when(h.t));
   }).join('');
   document.getElementById('hist').hidden = !hist.length;
   document.getElementById('histEmpty').hidden = hist.length > 0;
@@ -434,7 +458,9 @@ async function readRows(file) {
   if (ext === 'json') return jsonRows(decodeText(buf));
   if (ext === 'txt') return parseTextLines(decodeText(buf).split(/\r?\n/));
   if (ext === 'doc') throw new Error('doc');
-  const wb = XLSX.read(buf, { type: 'array', cellDates: true, dateNF: 'dd/mm/yyyy' });
+  // CSV: decodifico io il testo, altrimenti le lettere accentate in UTF-8 arrivano storpiate ("NiccolÃ²").
+  const csv = ext === 'csv' || ext === 'tsv';
+  const wb = XLSX.read(csv ? decodeText(buf) : buf, { type: csv ? 'string' : 'array', cellDates: true, dateNF: 'dd/mm/yyyy' });
   let rows = [];
   for (const name of wb.SheetNames) rows = rows.concat(parseSheet(XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: '' })));
   return rows;
@@ -485,15 +511,74 @@ function findMine(plate) {
   for (const a of arcs) for (const r of a.rows) if (r.p === k || parsePlate(r.p)?.value === k) res.push({ file: a.name, f: r.f });
   return res;
 }
+// ---------- Ricerca per targa (anche parziale), nome o altro dato ----------
+const fold = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let idx = [], idxSig = null;
+function searchIndex() {
+  const sig = arcs.map(a => a.id).join(',');
+  if (sig !== idxSig) {
+    idxSig = sig;
+    idx = arcs.flatMap(a => a.rows.map(r => {
+      const own = ownerField(r.f), vals = r.f.filter(([k]) => k !== 'Altre targhe').map(([, v]) => v);
+      // I numeri (es. telefono) si trovano anche se nel file sono scritti con spazi o trattini.
+      const nums = vals.filter(v => /^[\d\s+./-]+$/.test(v)).map(v => v.replace(/\D/g, ''));
+      return { p: parsePlate(r.p)?.value || r.p, arc: a.id, file: a.name, own: own ? own[1] : '', ownT: fold(own ? own[1] : ''), text: fold([...vals, ...nums].join(' ')) };
+    }));
+  }
+  return idx;
+}
+function search(q, arcId) {
+  const key = norm(q), words = fold(q).split(/\s+/).filter(Boolean), best = new Map();
+  for (const e of searchIndex()) {
+    if (arcId && e.arc !== arcId) continue;
+    const rank = !words.length ? 0 : key.length > 1 && e.p.startsWith(key) ? 0 : key.length > 1 && e.p.includes(key) ? 1
+      : words.every(w => e.ownT.includes(w)) ? 2 : words.every(w => e.text.includes(w)) ? 3 : -1;
+    if (rank >= 0 && !(best.get(e.p)?.rank <= rank)) best.set(e.p, { ...e, rank });
+  }
+  // Anche le targhe già scansionate che non sono in nessun archivio.
+  if (!arcId && key.length > 1) for (const h of hist) if (h.plate.includes(key) && !best.has(h.plate)) best.set(h.plate, { p: h.plate, own: 'Non in archivio', file: 'Storico', rank: 4 });
+  return [...best.values()].sort((a, b) => a.rank - b.rank);
+}
+const MAXR = 100;
+const foundHtml = list => list.slice(0, MAXR).map(e => rowHtml(e.p, e.own || 'Nei tuoi archivi', e.file)).join('');
+const moreText = list => list.length > MAXR ? `Prime ${MAXR} di ${list.length}: scrivi di più per restringere` : '';
+// L'archivio aperto sta nella cronologia del browser, così Indietro torna all'elenco dei file.
+const openArc = () => arcs.find(a => a.id === history.state?.arc);
+function renderArcView() {
+  const el = id => document.getElementById(id), arc = openArc(), q = el('arcQ').value.trim(), on = !!(arcs.length && (arc || q));
+  el('arcQ').hidden = !arcs.length;
+  el('arcs').hidden = on || !arcs.length;
+  el('arcHead').hidden = !on; el('arcRes').hidden = !on; el('arcMore').hidden = true;
+  if (!on) return;
+  const list = search(q, arc?.id);
+  el('arcHead').querySelector('h3').textContent = (arc ? arc.name + ' · ' : '') + (list.length === 1 ? '1 targa' : list.length ? `${list.length} targhe` : 'Nessun risultato');
+  el('arcBack').hidden = !arc;
+  el('arcRes').innerHTML = foundHtml(list); el('arcRes').hidden = !list.length;
+  el('arcMore').textContent = moreText(list); el('arcMore').hidden = !moreText(list);
+}
+document.getElementById('arcQ').addEventListener('input', renderArcView);
+document.getElementById('arcQ').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+document.getElementById('arcBack').addEventListener('click', () => history.back());
+// Conferma prima di cancellare (Indietro o tocco su Annulla = non cancella nulla).
+function ask(title, text, yes) {
+  const d = document.getElementById('ask');
+  d.querySelector('h3').textContent = title; d.querySelector('p').textContent = text; d.querySelector('.danger').textContent = yes;
+  d.returnValue = 'no'; d.showModal();
+  return new Promise(res => d.addEventListener('close', () => res(d.returnValue === 'yes'), { once: true }));
+}
 function renderArcs() {
   const ul = document.getElementById('arcs');
-  ul.innerHTML = arcs.map(a => `<li><span class="fic">${IC.file}</span><span class="m"><b>${esc(a.name)}</b><small>${a.rows.length} targhe · ${esc(fmt(a.t))}</small></span><button class="icon" data-del="${a.id}" aria-label="Elimina ${esc(a.name)}">${IC.trash}</button></li>`).join('');
-  ul.hidden = !arcs.length;
+  ul.innerHTML = arcs.map(a => `<li><button class="open" data-arc="${a.id}"><span class="fic">${IC.file}</span><span class="m"><b>${esc(a.name)}</b><small>${a.rows.length} targhe · ${esc(fmt(a.t))}</small></span></button><button class="icon" data-del="${a.id}" aria-label="Elimina ${esc(a.name)}">${IC.trash}</button></li>`).join('');
   document.getElementById('arcEmpty').hidden = arcs.length > 0;
+  renderArcView();
 }
 document.getElementById('arcIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importArchive(f); });
-document.getElementById('arcs').addEventListener('click', e => {
+document.getElementById('arcs').addEventListener('click', async e => {
+  const o = e.target.closest('button[data-arc]');
+  if (o) { document.getElementById('arcQ').value = ''; history.pushState({ arc: +o.dataset.arc }, '', '#archivi'); renderArcView(); scrollTo(0, 0); return; }
   const b = e.target.closest('button[data-del]'); if (!b) return;
+  const a = arcs.find(x => String(x.id) === b.dataset.del); if (!a) return;
+  if (!await ask('Eliminare questo archivio?', `${a.name}: ${a.rows.length} targhe. Per riaverle dovrai importare di nuovo il file.`, 'Elimina')) return;
   arcs = arcs.filter(a => String(a.id) !== b.dataset.del); saveArcs(); renderArcs(); renderHist();
   document.getElementById('arcMsg').textContent = 'Archivio eliminato';
 });
@@ -502,12 +587,36 @@ const mineHtml = m => m.map(x => `<div class="mine"><h4>${IC.user}Dai tuoi archi
 // ---------- Scheda risultato ----------
 const out = document.getElementById('out');
 const PORTALE = 'https://www.ilportaledellautomobilista.it/';
-function showResult(plate, cands) {
-  go('scan', true);
+// I pannelli (dettagli, messaggi, risultati) hanno una voce nella cronologia: il tasto Indietro li chiude
+// e riporta dov'eri. from = sezione da cui il pannello è stato aperto.
+let view = 'scan';
+function openSheet(html, kind, q) {
+  const cur = history.state;
+  out.innerHTML = html; out.scrollTop = 0;
+  if (view !== 'scan' && kind === 'msg') return; // messaggio arrivato mentre sei in un'altra sezione
+  const nested = cur?.sheet === 'list' && kind !== 'list', st = { sheet: kind, q, from: nested ? 'list' : cur?.sheet ? cur.from : view };
+  history[cur?.sheet && !nested ? 'replaceState' : 'pushState'](st, '', '#scansiona');
+}
+function clearSheet() {
+  out.innerHTML = ''; lens.querySelector(':scope > img')?.remove(); lens.classList.remove('photo'); hideTag();
+  document.getElementById('hint').hidden = false;
+}
+// "Nuova scansione" / "Riprova": sempre alla fotocamera, da qualunque sezione si arrivi.
+function backToCamera() {
+  if (history.state?.sheet && history.state.from === 'scan') { history.back(); return; }
+  history.replaceState(null, '', '#scansiona'); clearSheet(); scrollTo(0, 0); fromHash();
+}
+function showFound(q) {
+  const list = search(q);
+  if (!list.length) { showMsg('Nessun risultato', `"${q}" non è nei tuoi archivi. Per una targa completa usa il formato AA 000 AA oppure AA 00000.`); return; }
+  openSheet(`<div class="found-list"><h3>${list.length === 1 ? '1 risultato' : list.length + ' risultati'} per "${esc(q)}"</h3><ul class="list">${foundHtml(list)}</ul><p class="more-note">${moreText(list)}</p><button class="btn ghost wide" id="again" type="button">Nuova scansione</button></div>`, 'list', q);
+  stopLive();
+}
+function showResult(plate, cands, save = true) {
   stopLive();
   const mine = findMine(plate);
   const others = (cands || []).filter(c => c !== plate);
-  out.innerHTML = `<div class="card res">
+  openSheet(`<div class="card res">
     ${plateHtml(plate)}
     ${others.length ? `<div class="alts">Oppure: ${others.map(c => `<button data-p="${esc(c)}">${esc(display(c))}</button>`).join('')}</div>` : ''}
     ${mine.length ? mineHtml(mine) : '<p class="none">Non è nei tuoi archivi</p>'}
@@ -519,12 +628,12 @@ function showResult(plate, cands) {
       <small>Portale dell'Automobilista · la targa viene copiata</small>
     </div>
     <button class="btn ghost wide" id="again" type="button">Nuova scansione</button>
-  </div>`;
-  addHist(plate);
+  </div>`, 'det');
+  go('scan');
+  if (save) addHist(plate);
   document.getElementById('manual').hidden = true;
-  out.scrollTop = 0;
 }
-const showMsg = (title, text) => { out.innerHTML = `<div class="card msg"><b>${esc(title)}</b>${esc(text)}<button class="btn ghost wide" id="again" type="button" style="margin-top:14px">Riprova</button></div>`; };
+const showMsg = (title, text) => { openSheet(`<div class="card msg"><b>${esc(title)}</b>${esc(text)}<button class="btn ghost wide" id="again" type="button" style="margin-top:14px">Riprova</button></div>`, 'msg'); };
 
 // ---------- OCR con Tesseract (tutto nel browser) ----------
 const lens = document.getElementById('lens');
@@ -910,7 +1019,7 @@ async function scan(file) {
   const shown = new Image(); shown.src = img.src; shown.alt = ''; lens.prepend(shown);
   pauseCamera(); lens.classList.add('photo');
   const box = overlay('Lettura in corso…');
-  out.innerHTML = '';
+  out.innerHTML = ''; if (history.state?.sheet) history.replaceState(null, '', '#scansiona');
   try {
     const cands = await readPhoto(img, img.naturalWidth, img.naturalHeight);
     if (!cands.length) showMsg('Nessuna targa trovata', 'Prova con una foto più vicina alla targa.');
@@ -922,28 +1031,57 @@ async function scan(file) {
 // ---------- Fotocamera dal vivo ----------
 const video = document.getElementById('video');
 let stream = null, liveOn = false, lastRead = '', hits = 0;
+// Se la fotocamera non parte spiego perché e come sbloccarla, invece di lasciare lo schermo nero.
+const camEl = document.getElementById('cam');
+function camError(e) {
+  const installed = matchMedia('(display-mode: standalone)').matches;
+  const [t, d] = e.name === 'NotAllowedError' ? ['Fotocamera bloccata', installed
+      ? 'Tieni premuta l\'icona di PlateScanner sulla Home, apri Informazioni app, poi Autorizzazioni e consenti la fotocamera.'
+      : 'Tocca l\'icona a sinistra dell\'indirizzo del sito, apri Autorizzazioni e consenti la fotocamera.']
+    : e.name === 'NotReadableError' ? ['Fotocamera occupata', 'Chiudi le altre app che la stanno usando.']
+    : e.name === 'NotFoundError' ? ['Fotocamera non trovata', 'Questo dispositivo non ha una fotocamera utilizzabile.']
+    : ['Fotocamera non disponibile', 'Prova a chiudere e riaprire l\'app.'];
+  camEl.querySelector('b').textContent = t;
+  camEl.querySelector('p').textContent = d + ' Intanto puoi scegliere una foto o scrivere la targa con i pulsanti qui sotto.';
+  camEl.hidden = false; lens.classList.add('nocam');
+}
+document.getElementById('camRetry').addEventListener('click', () => startLive());
+// Torcia: il pulsante c'è solo se il telefono permette di accenderla dal browser.
+const torchEl = document.getElementById('torch');
+const camTrack = () => stream?.getVideoTracks()[0];
+const setTorchUi = on => torchEl.setAttribute('aria-pressed', String(on));
+function checkTorch() { torchEl.hidden = !(liveOn && camTrack()?.getCapabilities?.().torch); }
+async function setTorch(on) {
+  try { await camTrack().applyConstraints({ advanced: [{ torch: on }] }); setTorchUi(on); } catch (e) { console.log('torch', e); setTorchUi(false); if (on) torchEl.hidden = true; }
+}
+const torchOff = () => { if (torchEl.getAttribute('aria-pressed') === 'true') setTorch(false); };
+torchEl.addEventListener('click', () => setTorch(torchEl.getAttribute('aria-pressed') !== 'true'));
 async function startLive() {
-  if (!navigator.mediaDevices?.getUserMedia || scanning || out.innerHTML) return false;
+  if (scanning || out.innerHTML) return false;
+  if (!navigator.mediaDevices?.getUserMedia) { camError({}); return false; }
   if (liveOn) return true;
   try {
     // Riuso sempre la stessa fotocamera già aperta: così il permesso viene chiesto una volta sola.
     if (stream && !stream.getVideoTracks().some(t => t.readyState === 'live')) stream = null;
     stream = stream || await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-  } catch (e) { console.log('camera', e); return false; }
+  } catch (e) { console.log('camera', e); camError(e); return false; }
+  camEl.hidden = true; lens.classList.remove('nocam');
   video.srcObject = stream; await video.play().catch(() => {});
   if (scanning) return false;
   lens.querySelector(':scope > img')?.remove(); lens.classList.remove('photo'); hideTag();
   lens.classList.add('live'); document.getElementById('hint').hidden = false;
   document.getElementById('hint').textContent = 'Inquadra la targa';
   liveOn = true; lastRead = ''; hits = 0;
+  // Su alcuni telefoni la torcia risulta disponibile solo poco dopo l'avvio della fotocamera.
+  checkTorch(); setTimeout(checkTorch, 800);
   liveLoop();
   return true;
 }
 function stopLive() { liveOn = false; }
 // Mette in pausa senza spegnere la fotocamera (niente nuova richiesta di permesso alla ripresa).
-function pauseCamera() { stopLive(); video.pause(); lens.classList.remove('live'); }
+function pauseCamera() { stopLive(); torchOff(); video.pause(); lens.classList.remove('live'); }
 // Spegne davvero la fotocamera: solo quando l'app resta in secondo piano a lungo.
-function closeCamera() { pauseCamera(); stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; }
+function closeCamera() { pauseCamera(); stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; torchEl.hidden = true; }
 let offTimer = null;
 // Legge solo la fascia del mirino, più volte al secondo; conferma dopo 2 letture uguali.
 async function liveLoop() {
@@ -990,15 +1128,27 @@ async function snapLive() {
 
 // ---------- Navigazione ----------
 const VIEWS = { scan: 'scansiona', archivi: 'archivi', storico: 'storico' };
-function go(v, push) {
+function go(v) {
+  view = v;
   if (v !== 'scan') pauseCamera();
   else if (!liveOn && !out.innerHTML && !document.hidden && !lens.classList.contains('photo')) setTimeout(() => startLive(), 0);
   for (const k of Object.keys(VIEWS)) document.getElementById('v-' + k).hidden = k !== v;
   for (const a of document.querySelectorAll('nav a')) a.toggleAttribute('aria-current', a.dataset.v === v), a.dataset.v === v && a.setAttribute('aria-current', 'page');
-  if (push && location.hash !== '#' + VIEWS[v]) history.replaceState(null, '', '#' + VIEWS[v]);
 }
 const fromHash = () => go(Object.keys(VIEWS).find(k => '#' + VIEWS[k] === location.hash) || 'scan');
 addEventListener('hashchange', fromHash);
+addEventListener('popstate', e => {
+  if (e.state?.sheet === 'list' && out.innerHTML) showFound(e.state.q);
+  else if (!e.state?.sheet && out.innerHTML) clearSheet();
+  renderArcView(); fromHash();
+});
+// Cambiare sezione chiude il pannello aperto e ne prende il posto nella cronologia.
+document.querySelector('nav').addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a || !(history.state?.sheet || out.innerHTML || (history.state?.arc && a.dataset.v === 'archivi'))) return;
+  e.preventDefault(); history.replaceState(null, '', a.hash);
+  if (out.innerHTML) clearSheet();
+  renderArcView(); fromHash();
+});
 
 for (const id of ['shot', 'pick']) {
   const inp = document.getElementById(id);
@@ -1025,7 +1175,7 @@ out.addEventListener('click', e => {
     c.innerHTML = ok ? `${IC.ok}<span>Targa copiata</span>` : `<span>Copia non riuscita: tieni premuto sulla targa</span>`;
     setTimeout(() => { if (c.isConnected) { c.classList.remove('done'); c.innerHTML = `${IC.copy}<span>Copia targa ${esc(display(c.dataset.copy))}</span>`; } }, 2500);
   });
-  if (e.target.closest('#again')) { out.innerHTML = ''; lens.querySelector(':scope > img')?.remove(); lens.classList.remove('photo'); hideTag(); scrollTo(0, 0); startLive().then(ok => { if (!ok) document.getElementById('hint').hidden = false; }); }
+  if (e.target.closest('#again')) backToCamera();
 });
 // Al ritorno dalla galleria non riaccendo subito la fotocamera: prima arriva la foto scelta.
 document.addEventListener('visibilitychange', () => {
@@ -1040,12 +1190,17 @@ document.getElementById('kbd').addEventListener('click', () => {
 });
 document.getElementById('manual').addEventListener('submit', e => {
   e.preventDefault();
-  const inp = document.getElementById('plateIn'), p = parsePlate(inp.value);
-  if (!p) { showMsg('Targa non valida', 'Formato AA 000 AA oppure AA 00000.'); return; }
+  const inp = document.getElementById('plateIn'), q = inp.value.trim(), p = parsePlate(q);
+  if (!q) return;
+  if (!p) { inp.blur(); showFound(q); return; }
   inp.value = ''; inp.blur(); showResult(p.value);
 });
-document.getElementById('clearHist').addEventListener('click', () => { hist = []; saveHist(); renderHist(); });
-document.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) { location.hash = '#scansiona'; showResult(b.dataset.p); } });
+document.getElementById('clearHist').addEventListener('click', async () => {
+  if (!await ask('Cancellare lo storico?', 'Verranno eliminate tutte le scansioni salvate. I tuoi archivi restano.', 'Cancella')) return;
+  hist = []; saveHist(); renderHist();
+});
+document.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) showResult(b.dataset.p, null, !b.hasAttribute('data-look')); });
+if (history.state?.sheet) history.replaceState(null, ''); // pagina ricaricata con un pannello aperto
 renderArcs();
 renderHist();
 fromHash();
