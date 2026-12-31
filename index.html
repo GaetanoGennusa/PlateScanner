@@ -82,6 +82,9 @@ button:focus-visible,label:focus-within,input:focus-visible,a:focus-visible{outl
 .checks h4{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mute)}
 .chk{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;border-radius:14px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:600;margin-bottom:8px}
 .chk span{flex:1}.chk svg:last-child{width:16px;height:16px;color:var(--mute)}
+.copy{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--pri);font:inherit;font-weight:600;font-size:15px;margin-bottom:8px;cursor:pointer}
+.copy svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.copy.done{color:#1a7f37;border-color:#1a7f37}
 .checks small{display:block;color:var(--mute);font-size:12px;margin:2px 0 14px}
 .link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;color:var(--pri);font-weight:600;font-size:14px;text-decoration:none}
 .link svg{width:16px;height:16px}
@@ -234,6 +237,8 @@ const fmt = t => new Date(t).toLocaleDateString('it-IT');
 
 // ---------- Icone ----------
 const IC = {
+  copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  ok: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   file: '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
   user: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
@@ -506,6 +511,7 @@ function showResult(plate, cands) {
     ${mine.length ? mineHtml(mine) : '<p class="none">Non è nei tuoi archivi</p>'}
     <div class="checks">
       <h4>Controlli ufficiali gratuiti</h4>
+      <button class="copy" type="button" data-copy="${esc(plate)}" data-btn>${IC.copy}<span>Copia targa ${esc(display(plate))}</span></button>
       <a class="chk" href="${PORTALE}" target="_blank" rel="noopener" data-copy="${esc(plate)}">${IC.shield}<span>Assicurazione (RCA)</span>${IC.ext}</a>
       <a class="chk" href="${PORTALE}" target="_blank" rel="noopener" data-copy="${esc(plate)}">${IC.wrench}<span>Revisione</span>${IC.ext}</a>
       <small>Portale dell'Automobilista · la targa viene copiata</small>
@@ -1003,9 +1009,20 @@ document.getElementById('closeImg').addEventListener('click', () => {
 });
 // Con la fotocamera dal vivo lo scatto analizza il fotogramma invece di aprire l'app Fotocamera.
 document.querySelector('.shutter').addEventListener('click', e => { if (lens.classList.contains('live')) { e.preventDefault(); snapLive(); } });
+// Copia negli appunti del telefono; se l'API non c'è usa il metodo vecchio.
+async function copyPlate(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;opacity:0';
+  document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok;
+}
 out.addEventListener('click', e => {
   const c = e.target.closest('[data-copy]');
-  if (c) { navigator.clipboard?.writeText(c.dataset.copy).catch(() => {}); }
+  if (c) copyPlate(c.dataset.copy).then(ok => {
+    if (!c.hasAttribute('data-btn')) return;
+    c.classList.toggle('done', ok);
+    c.innerHTML = ok ? `${IC.ok}<span>Targa copiata</span>` : `<span>Copia non riuscita: tieni premuto sulla targa</span>`;
+    setTimeout(() => { if (c.isConnected) { c.classList.remove('done'); c.innerHTML = `${IC.copy}<span>Copia targa ${esc(display(c.dataset.copy))}</span>`; } }, 2500);
+  });
   if (e.target.closest('#again')) { out.innerHTML = ''; lens.querySelector(':scope > img')?.remove(); lens.classList.remove('photo'); hideTag(); scrollTo(0, 0); startLive().then(ok => { if (!ok) document.getElementById('hint').hidden = false; }); }
 });
 // Al ritorno dalla galleria non riaccendo subito la fotocamera: prima arriva la foto scelta.
