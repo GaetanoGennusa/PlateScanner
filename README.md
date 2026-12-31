@@ -1,4 +1,4 @@
-# Targa Lens (web app)
+# PlateScanner (web app)
 
 Web app gratuita per leggere le targhe italiane con la fotocamera del
 telefono, dal vivo o da foto, e confrontarle con i propri archivi

@@ -1,7 +1,7 @@
 // Funziona anche offline: tutti i file dell'app restano in cache.
-const CACHE = 'targa-lens-v10';
+const CACHE = 'targa-lens-v11';
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
+  './', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon.svg', 'apple-touch-icon.png',
   'lib/tesseract.min.js', 'lib/worker.min.js', 'lib/worker-wrap.js',
   'lib/tesseract-core-simd-lstm.wasm.js', 'lib/tesseract-core-lstm.wasm.js',
   'lib/xlsx.core.min.js', 'lib/pdf.min.mjs', 'lib/pdf.worker.min.mjs',

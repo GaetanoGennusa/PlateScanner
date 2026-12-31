@@ -1,6 +1,6 @@
 {
-  "name": "Targa Lens",
-  "short_name": "Targa Lens",
+  "name": "PlateScanner",
+  "short_name": "PlateScanner",
   "description": "Leggi le targhe con la fotocamera e confrontale con i tuoi archivi.",
   "lang": "it",
   "start_url": "./",
