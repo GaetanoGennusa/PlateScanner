@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+.idea/
+.vscode/
+
+# Archivi personali con targhe e nomi: non vanno mai pubblicati
+*.xlsx
+*.xls
+*.xlsm
+*.ods
+*.csv
+!docs/archivio-esempio.csv
