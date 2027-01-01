@@ -4,9 +4,17 @@
 
 # PlateScanner
 
-Inquadri una targa con il telefono e le informazioni dei tuoi archivi compaiono sopra l'auto.
+**Leggi le targhe italiane con la fotocamera del telefono.**
 
-**[Apri l'app](https://gaetanogennusa.github.io/PlateScanner/)**
+Inquadri una targa e le informazioni dei tuoi archivi compaiono sopra l'auto.
+
+**[▶ Apri PlateScanner](https://gaetanogennusa.github.io/PlateScanner/)** · [English](README.en.md)
+
+<img src="docs/badge/claude-code.svg" alt="built with Claude Code">
+<img src="docs/badge/targhe.svg" alt="targhe: solo italiane">
+<img src="docs/badge/pwa.svg" alt="app PWA">
+<img src="docs/badge/javascript.svg" alt="JavaScript vanilla">
+<img src="docs/badge/ocr.svg" alt="OCR Tesseract.js">
 
 </div>
 
@@ -92,3 +100,7 @@ Quando cambi un file dell'app, aumenta il numero di versione di `CACHE` in `sw.j
 | [PDF.js](https://github.com/mozilla/pdf.js) 4.10.38 | File PDF | Apache-2.0 |
 
 Il testo della licenza è in [`lib/LICENSE-Apache-2.0.txt`](lib/LICENSE-Apache-2.0.txt).
+
+## Diritti
+
+Il codice di PlateScanner è visibile ma non ha una licenza di riuso: tutti i diritti restano all'autore. Le librerie incluse mantengono la propria licenza.
